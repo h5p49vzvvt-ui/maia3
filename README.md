@@ -123,7 +123,7 @@ architecture flags:
 
 ```bash
 maia3-uci --checkpoint-path /path/to/custom.pt \
-  --history 8 --use-padding \
+  --history 8 \
   --dim-vit 256 --head-hid-dim 256 --num-heads 8 \
   --gab-per-square-dim 0 --gab-gen-size 64 --gab-intermediate-dim 64
 ```

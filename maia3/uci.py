@@ -31,6 +31,19 @@ from .models import MAIA3Model
 from .utils import get_all_possible_moves, mirror_move, seed_everything
 
 
+class _DeprecatedUsePadding(argparse.Action):
+    """--use-padding never had an effect; accept it and record that the user passed it."""
+
+    def __init__(self, option_strings, dest, **kwargs):
+        super().__init__(option_strings, dest, nargs=0, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        namespace.use_padding = True
+        # apply_model_config() overwrites use_padding for --model presets, so remember
+        # the explicit request separately; main() uses it to print the notice.
+        namespace.use_padding_requested = True
+
+
 def parse_args(argv=None):
 
     parser = argparse.ArgumentParser(
@@ -79,7 +92,8 @@ def parse_args(argv=None):
 
     # Data / tokenization (must match the checkpoint)
     parser.add_argument("--history", type=int, default=8)
-    parser.add_argument("--use-padding", "--use_padding", dest="use_padding", action="store_true", default=False)
+    parser.add_argument("--use-padding", "--use_padding", dest="use_padding", action=_DeprecatedUsePadding,
+                        default=False, help="Deprecated no-op, kept for compatibility: history is always padded at inference")
     parser.add_argument("--include-time-info", "--include_time_info", dest="include_time_info",
                         action=argparse.BooleanOptionalAction, default=False)
 
@@ -521,6 +535,9 @@ class Maia3UCIEngine:
 
 def main(argv=None):
     cfg = parse_args(argv)
+    if getattr(cfg, "use_padding_requested", False):
+        print("warning: --use-padding has no effect and is deprecated: short histories are "
+              "always padded with the earliest position at inference.", file=sys.stderr, flush=True)
     seed_everything(cfg.seed)
     engine = Maia3UCIEngine(cfg)
     engine.run()

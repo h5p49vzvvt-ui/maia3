@@ -45,7 +45,7 @@ def get_historical_tokens(board_history, cfg, base, inc, clk_left_before, clk_po
     """Build the (64, dim) input tensor for the model from a deque of past board tokenizations.
 
     For inference, we always pad with the earliest position when history is short, regardless
-    of cfg.use_padding (otherwise we couldn't infer at all early in a game).
+    of the deprecated --use-padding flag (otherwise we couldn't infer at all early in a game).
     """
 
     historical_tokens = torch.cat(list(board_history), dim=1)  # (64, 12 * len(history))
